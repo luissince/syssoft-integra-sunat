@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API SUNAT | Integración electrónica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-slate-950 text-white">
+
+    <main class="max-w-5xl mx-auto px-6 py-20">
+
+        <!-- Presentación -->
+        <header class="mb-16">
+            <span class="text-blue-400 font-semibold tracking-widest text-sm">
+                API DE INTEGRACIÓN
+            </span>
+
+            <h1 class="text-5xl font-bold mt-5">
+                API SUNAT
+            </h1>
+
+            <p class="text-slate-400 text-lg mt-5 max-w-2xl leading-relaxed">
+                Servicio de integración para la emisión, anulación y consulta
+                de comprobantes electrónicos y guías de remisión mediante SUNAT.
+            </p>
+
+            <a href="/api/docs"
+               class="inline-flex items-center mt-8 px-6 py-3 bg-blue-600 hover:bg-blue-500 rounded-lg font-medium transition">
+                Explorar documentación →
+            </a>
+        </header>
+
+        <!-- Funcionalidades -->
+        <section>
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold">Funcionalidades disponibles</h2>
+                <p class="text-slate-400 mt-2">
+                    Servicios disponibles a través de nuestra API REST.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-5">
+
+                <!-- Comprobantes -->
+                <article class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+                    <div class="text-blue-400 text-sm font-semibold mb-3">
+                        COMPROBANTES ELECTRÓNICOS
+                    </div>
+
+                    <h3 class="text-xl font-semibold mb-4">
+                        Facturación electrónica
+                    </h3>
+
+                    <ul class="space-y-3 text-slate-300 text-sm">
+                        <li class="flex items-center justify-between gap-3">
+                            <span>Emisión de factura y boleta</span>
+                            <code class="text-blue-400">POST</code>
+                        </li>
+                        <li class="flex items-center justify-between gap-3">
+                            <span>Anulación de boleta</span>
+                            <code class="text-blue-400">POST</code>
+                        </li>
+                        <li class="flex items-center justify-between gap-3">
+                            <span>Anulación de factura</span>
+                            <code class="text-blue-400">POST</code>
+                        </li>
+                    </ul>
+                </article>
+
+                <!-- Guías -->
+                <article class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+                    <div class="text-blue-400 text-sm font-semibold mb-3">
+                        GUÍAS DE REMISIÓN ELECTRÓNICAS
+                    </div>
+
+                    <h3 class="text-xl font-semibold mb-4">
+                        Gestión de traslado
+                    </h3>
+
+                    <ul class="space-y-3 text-slate-300 text-sm">
+                        <li class="flex items-center justify-between gap-3">
+                            <span>GRE Remitente</span>
+                            <code class="text-blue-400">POST</code>
+                        </li>
+                        <li class="flex items-center justify-between gap-3">
+                            <span>GRE Transportista</span>
+                            <code class="text-blue-400">POST</code>
+                        </li>
+                    </ul>
+                </article>
+
+                <!-- Consultas -->
+                <article class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+                    <div class="text-blue-400 text-sm font-semibold mb-3">
+                        CONSULTAS
+                    </div>
+
+                    <h3 class="text-xl font-semibold mb-4">
+                        Consulta de comprobantes
+                    </h3>
+
+                    <ul class="space-y-3 text-slate-300 text-sm">
+                        <li class="flex items-center justify-between gap-3">
+                            <span>Consultar estado del comprobante</span>
+                            <code class="text-blue-400">POST</code>
+                        </li>
+                        <li class="flex items-center justify-between gap-3">
+                            <span>Consultar y recuperar CDR</span>
+                            <code class="text-blue-400">POST</code>
+                        </li>
+                    </ul>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- Información técnica -->
+        <section class="mt-16 bg-slate-900 border border-slate-800 rounded-xl p-6">
+            <h2 class="text-xl font-semibold">Información de integración</h2>
+
+            <div class="grid sm:grid-cols-2 gap-6 mt-5">
+                <div>
+                    <p class="text-slate-500 text-sm">Versión de API</p>
+                    <p class="text-white font-medium mt-1">v1</p>
+                </div>
+
+                <div>
+                    <p class="text-slate-500 text-sm">Formato de comunicación</p>
+                    <p class="text-white font-medium mt-1">REST / JSON</p>
+                </div>
+
+                <div>
+                    <p class="text-slate-500 text-sm">Base URL</p>
+                    <code class="text-blue-400 text-sm">/api/v1</code>
+                </div>
+
+                <div>
+                    <p class="text-slate-500 text-sm">Documentación</p>
+                    <a href="/api/docs" class="text-blue-400 hover:text-blue-300 text-sm">
+                        Swagger UI →
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <footer class="mt-20 border-t border-slate-800 pt-6 text-slate-500 text-sm">
+            API SUNAT · Integración electrónica
+        </footer>
+
+    </main>
+
+</body>
+</html>

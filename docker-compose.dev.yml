@@ -1,0 +1,11 @@
+services:
+  development:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    image: service-syssoft-integra-sunat-image
+    ports:
+      - "9000:9000"
+    container_name: service-syssoft-integra-sunat

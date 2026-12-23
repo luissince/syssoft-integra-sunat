@@ -1,0 +1,15 @@
+services:
+  production:
+    image: $ECR_REGISTRY/$ECR_REPOSITORY:latest
+    container_name: ${CONTAINER_NAME}
+    env_file:
+      - .env
+    restart: always
+    # ports:
+    #   - "3000:80"
+    networks:
+      - luis
+
+networks:
+  luis:
+    external: true

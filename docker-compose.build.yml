@@ -1,0 +1,8 @@
+services:
+  build-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${CONTAINER_NAME}
+
+
