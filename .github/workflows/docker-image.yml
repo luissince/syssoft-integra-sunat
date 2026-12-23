@@ -1,17 +1,16 @@
-name: Docker CI - SysSoftIntegra Email
+name: Docker CI - SysSoftIntegra Sunat
 
 on:
   push:
     branches:
       - master
 
-
 env:
-  ECR_REPOSITORY: syssoftintegra/service-sunat
+  ECR_REPOSITORY: syssoftintegra/sunat
   CONTAINER_NAME: sysintegra-sunat
   AWS_REGION: ${{ secrets.AWS_REGION }}
   ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com
-  ECR_IMAGE_URI: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com/syssoftintegra/service-sunat:latest
+  ECR_IMAGE_URI: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com/syssoftintegra/sunat:latest
 
 jobs:
   build-and-push:
