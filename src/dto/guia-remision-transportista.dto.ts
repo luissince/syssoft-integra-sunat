@@ -7,6 +7,7 @@ import EmpresaTransportista from '../models/guia-remision-transportista/transpor
 import Remitente from '../models/guia-remision-transportista/remitente.dto';
 import Destinatario from '../models/guia-remision-transportista/destinatario.dto';
 import Conductor from '../models/guia-remision-transportista/conductor.dto';
+import Empresa from '../models/empresa.dto';
 
 export default class GuiaRemisionTransportista {
     @ApiProperty({
@@ -50,6 +51,13 @@ export default class GuiaRemisionTransportista {
         required: true,
     })
     conductor: Conductor;
+
+    @ApiProperty({
+        type: Empresa,
+        description: 'Datos de la empresa emisora de la guía de remisión.',
+        required: true,
+    })
+    empresa: Empresa;
 
     @ApiProperty({
         type: Certificado,

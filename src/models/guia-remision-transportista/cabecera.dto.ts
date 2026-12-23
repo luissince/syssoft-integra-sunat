@@ -42,4 +42,7 @@ export default class CabeceraTransportista {
 
     @ApiProperty({ example: 'ABC444', description: 'Número de placa del vehículo.' })
     numeroPlaca: string;
+
+    @ApiProperty({ example: '123456789', description: 'Número de ticket generado por SUNAT, cuando corresponda.' })
+    numeroTicketSunat: string;
 }

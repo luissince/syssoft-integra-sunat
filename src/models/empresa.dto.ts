@@ -51,7 +51,7 @@ class Empresa {
 
     @ApiProperty({
         example: true,
-        description: 'Indica si el envío se realiza en modalidad de producción.',
+        description: 'Indica si el envío se realiza en modalidad de desarrollo(false) o producción(true).',
     })
     tipoEnvio: boolean;
 }

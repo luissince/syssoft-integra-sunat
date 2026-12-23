@@ -1,5 +1,7 @@
-import { Body, Controller, Post, Get, Res } from '@nestjs/common';
+import { Express } from 'express';
+import { Body, Controller, Post, Get, Res, UseInterceptors, UploadedFile, StreamableFile } from '@nestjs/common';
 import { AppService } from './app.service';
+import * as path from 'path';
 import {
   ApiTags,
   ApiOperation,
@@ -7,16 +9,17 @@ import {
   ApiOkResponse,
   ApiInternalServerErrorResponse,
   ApiExcludeController,
+  ApiConsumes,
+  ApiProduces,
 } from '@nestjs/swagger';
 import { Response } from 'express';
-
-import * as path from 'path';
-
 import Consulta from './dto/consulta.dto';
 import GuiaRemisionRemitente from './dto/guia-remision-remitente.dto';
 import Factura from './dto/factura.dto';
 import GuiaRemisionTransportista from './dto/guia-remision-transportista.dto';
 import RespuestaGuiaRemision from './models/response/actualizacion-guia-remision.dto';
+import Certificado from './dto/certificado.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
 
 @ApiExcludeController()
 @Controller()
@@ -86,5 +89,131 @@ export class AppController {
   @ApiOperation({ summary: 'Consultar o recuperar CDR' })
   obtenerCdr(@Body() body: Consulta) {
     return this.appService.obtenerCdr(body);
+  }
+
+  @Post('certificado/generar')
+  @ApiOperation({
+    summary: 'Procesar certificado digital',
+    description: 'Recibe un archivo PFX/P12 y extrae el certificado y la llave privada.',
+  })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        archivo: {
+          type: 'string',
+          format: 'binary',
+        },
+        clave: {
+          type: 'string',
+          example: '********',
+        },
+      },
+      required: ['archivo'],
+    },
+  })
+  @UseInterceptors(
+    FileInterceptor('archivo', {
+      limits: {
+        fileSize: 5 * 1024 * 1024,
+      },
+    }),
+  )
+  generarCertificado(
+    @UploadedFile() file: Express.Multer.File,
+    @Body() body: Certificado,
+  ) {
+    return this.appService.generarCertificado(file, body);
+  }
+
+  @Post('certificado/descargar')
+  @ApiOperation({
+  summary: 'Descargar certificado digital',
+  description: `
+  Procesa un certificado digital PFX/P12 y genera un archivo ZIP
+  con los siguientes archivos:
+
+  1. certificado.cer
+    Certificado X.509 en formato DER usado para registrar tu certificado en SUNAT.
+
+  2. certificado.pem
+    Certificado X.509 en formato PEM.
+    Contiene la llave pública y los datos del titular.
+
+  3. public.key
+    Llave pública extraída del certificado.
+    Puede utilizarse para verificar firmas digitales.
+
+  4. private.key
+    Llave privada en formato PKCS#8 PEM.
+    Se utiliza para generar firmas digitales de documentos XML.
+    Debe mantenerse protegida y no compartirse con terceros.
+
+  5. informacion.txt
+    Información del certificado digital:
+    - RUC.
+    - Razón social.
+    - Nombre del titular.
+    - Número de serie.
+    - Huella digital SHA-256.
+    - Fecha de inicio y vencimiento.
+    - Estado de vigencia.
+    - Información del titular (Subject).
+    - Información del emisor (Issuer).
+
+  IMPORTANTE:
+  El archivo private.key contiene información sensible.
+  Debe almacenarse de forma segura y no compartirse con terceros.
+    `,
+})
+  @ApiConsumes('multipart/form-data')
+  @ApiProduces('application/zip')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        archivo: {
+          type: 'string',
+          format: 'binary',
+        },
+        clave: {
+          type: 'string',
+          example: '********',
+        },
+      },
+      required: ['archivo'],
+    },
+  })
+  @ApiOkResponse({
+    description: 'Archivo ZIP generado correctamente.',
+    schema: {
+      type: 'string',
+      format: 'binary',
+    },
+  })
+  @UseInterceptors(
+    FileInterceptor('archivo', {
+      limits: {
+        fileSize: 5 * 1024 * 1024,
+      },
+    }),
+  )
+  async descargarCertificado(
+    @UploadedFile() file: Express.Multer.File,
+    @Body() body: Certificado,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const resultado = await this.appService.descargarCertificado(
+      file,
+      body,
+    );
+
+    res.set({
+      'Content-Type': 'application/zip',
+      'Content-Disposition': `attachment; filename="${resultado.ruc}.zip"`,
+    });
+
+    return new StreamableFile(resultado.zip);
   }
 }
