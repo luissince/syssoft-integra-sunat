@@ -1,6 +1,6 @@
 services:
   production:
-    image: $ECR_REGISTRY/$ECR_REPOSITORY:latest
+    image: ${ECR_IMAGE_URI}
     container_name: ${CONTAINER_NAME}
     env_file:
       - .env

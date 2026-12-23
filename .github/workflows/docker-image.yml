@@ -8,8 +8,6 @@ on:
 env:
   ECR_REPOSITORY: syssoftintegra/sunat
   CONTAINER_NAME: sysintegra-sunat
-  AWS_REGION: ${{ secrets.AWS_REGION }}
-  ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com
   ECR_IMAGE_URI: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com/syssoftintegra/sunat:latest
 
 jobs:
@@ -38,7 +36,7 @@ jobs:
         run: docker tag $CONTAINER_NAME $ECR_IMAGE_URI
 
       - name: Push $CONTAINER_NAME image to ECR
-        run: docker push "$ECR_REGISTRY/$ECR_REPOSITORY:latest"
+        run: docker push $ECR_IMAGE_URI
 
   deploy-to-runs-on:
     name: Deploy to Production Server
@@ -70,10 +68,10 @@ jobs:
         uses: aws-actions/amazon-ecr-login@v1
 
       - name: Download image from Amazon ECR
-        run: docker pull $ECR_REGISTRY/$ECR_REPOSITORY:latest
+        run: docker pull $ECR_IMAGE_URI
 
       - name: Create and run container
-        run: docker compose -f docker-compose.prod.yml up -d
+        run: docker compose -f docker-compose.yml up -d
       
       - name: Clean up local Docker images
         run: docker image prune -af || true
