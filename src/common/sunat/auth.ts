@@ -1,5 +1,5 @@
-import axios, { AxiosError } from 'axios';
-import ResponseCurlException from '../exception/response-curl-exception';
+import axios from 'axios';
+import { executeSunatRequest } from './sunat-request';
 
 export interface CredencialesSunat {
     IdApiSunat: string;
@@ -33,32 +33,14 @@ export async function getTokenApiSunat(
     });
 
     // 3. Request
-    try {
-        const response = await axios.post(url, params.toString(), {
+    const response = await executeSunatRequest(() =>
+        axios.post(url, params.toString(), {
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
             },
             timeout: 30000,
-        });
+        }),
+    );
 
-        return response.data.access_token;
-    } catch (err) {
-        if (axios.isAxiosError(err)) {
-            const status = err.response?.status ?? 0;
-            const data = err.response?.data;
-
-            console.error('Error HTTP:', status);
-            console.error('Respuesta:', JSON.stringify(data, null, 2));
-
-            throw new ResponseCurlException(
-                String(data?.cod ?? status),
-                data?.msg ?? data.error_description ?? err.message ?? 'Error de conexión',
-            );
-        }
-
-        throw new ResponseCurlException(
-            '0',
-            err instanceof Error ? err.message : 'Error inesperado',
-        );
-    }
+    return response.data.access_token;
 }

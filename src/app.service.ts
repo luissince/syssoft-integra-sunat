@@ -1,8 +1,6 @@
 
 import {
   BadRequestException,
-  HttpException,
-  HttpStatus,
   Injectable,
 } from '@nestjs/common';
 import { SoapResultService } from './common/soap/soap-result.service';
@@ -43,304 +41,260 @@ export class AppService {
   }
 
   async guiaRemision(body: GuiaRemisionRemitente): Promise<RespuestaGuiaRemision> {
-    try {
-      const credenciales = {
-        IdApiSunat: body.empresa.idApiSunat,
-        ClaveApiSunat: body.empresa.claveApiSunat,
-        NumeroDocumento: body.empresa.documento,
-        UsuarioSol: body.empresa.usuarioSolSunat,
-        ClaveSol: body.empresa.claveSolSunat,
-      };
+    const credenciales = {
+      IdApiSunat: body.empresa.idApiSunat,
+      ClaveApiSunat: body.empresa.claveApiSunat,
+      NumeroDocumento: body.empresa.documento,
+      UsuarioSol: body.empresa.usuarioSolSunat,
+      ClaveSol: body.empresa.claveSolSunat,
+    };
 
-      const token = await getTokenApiSunat(credenciales, Boolean(body.empresa.tipoEnvio));
+    const token = await getTokenApiSunat(credenciales, Boolean(body.empresa.tipoEnvio));
 
-      if (body.guiaRemision.numeroTicketSunat) {
-        return getStatusDespatchArchive(token, body.guiaRemision.numeroTicketSunat, Boolean(body.empresa.tipoEnvio));
-      }
-
-      // 1. Generar XML
-      const xml = crearGuiaRemisionRemitenteXml(body.guiaRemision, body.detalles, body.empresa);
-
-      // 2. Firmar
-      const xmlFirmado = signDocumentXml(xml, body.certificado);
-
-      // 3. Comprimir en memoria (SIN tocar disco)
-      const fileName = `${body.empresa.documento}-${body.guiaRemision.codigo}-${body.guiaRemision.serie}-${body.guiaRemision.numeracion}`;
-
-      const zipBuffer = zipXmlInMemory(xmlFirmado, fileName + ".xml");
-
-      // 4. Convertir a base64 para enviar a SUNAT por SOAP
-      const zipBase64 = zipBuffer.toString('base64');
-
-      // 5. SHA-256 hex (equivale a hash('sha256', $zipContent))
-      const hashZip = crypto.createHash('sha256').update(zipBuffer).digest('hex');
-
-      // 6. Armar el contenido para enviar
-      const uri = `${body.empresa.documento}-${body.guiaRemision.codigo}-${body.guiaRemision.serie}-${body.guiaRemision.numeracion}`;
-
-      // const filePath = await saveFile('xml/firmados', uri + '.xml', xmlFirmado);
-
-      const data = {
-        archivo: {
-          nomArchivo: `${fileName}.zip`,
-          arcGreZip: zipBase64,
-          hashZip: hashZip,
-        },
-      };
-
-      return await sendDocumentDespatchAdvice(token, uri, Boolean(body.empresa.tipoEnvio), data);
-    } catch (error) {
-      throw new HttpException(
-        (error as Error).message ?? "No se pudo obtener el xml de respuesta.",
-        HttpStatus.INTERNAL_SERVER_ERROR,
-      );
+    if (body.guiaRemision.numeroTicketSunat) {
+      return getStatusDespatchArchive(token, body.guiaRemision.numeroTicketSunat, Boolean(body.empresa.tipoEnvio));
     }
+
+    // 1. Generar XML
+    const xml = crearGuiaRemisionRemitenteXml(body.guiaRemision, body.detalles, body.empresa);
+
+    // 2. Firmar
+    const xmlFirmado = signDocumentXml(xml, body.certificado);
+
+    // 3. Comprimir en memoria (SIN tocar disco)
+    const fileName = `${body.empresa.documento}-${body.guiaRemision.codigo}-${body.guiaRemision.serie}-${body.guiaRemision.numeracion}`;
+
+    const zipBuffer = zipXmlInMemory(xmlFirmado, fileName + ".xml");
+
+    // 4. Convertir a base64 para enviar a SUNAT por SOAP
+    const zipBase64 = zipBuffer.toString('base64');
+
+    // 5. SHA-256 hex (equivale a hash('sha256', $zipContent))
+    const hashZip = crypto.createHash('sha256').update(zipBuffer).digest('hex');
+
+    // 6. Armar el contenido para enviar
+    const uri = `${body.empresa.documento}-${body.guiaRemision.codigo}-${body.guiaRemision.serie}-${body.guiaRemision.numeracion}`;
+
+    const data = {
+      archivo: {
+        nomArchivo: `${fileName}.zip`,
+        arcGreZip: zipBase64,
+        hashZip: hashZip,
+      },
+    };
+
+    return await sendDocumentDespatchAdvice(token, uri, Boolean(body.empresa.tipoEnvio), data);
   }
 
   async guiaRemisionTrasportista(body: GuiaRemisionTransportista): Promise<any> {
-    try {
-      const credenciales = {
-        IdApiSunat: body.empresa.idApiSunat,
-        ClaveApiSunat: body.empresa.claveApiSunat,
-        NumeroDocumento: body.empresa.documento,
-        UsuarioSol: body.empresa.usuarioSolSunat,
-        ClaveSol: body.empresa.claveSolSunat,
-      };
+    const credenciales = {
+      IdApiSunat: body.empresa.idApiSunat,
+      ClaveApiSunat: body.empresa.claveApiSunat,
+      NumeroDocumento: body.empresa.documento,
+      UsuarioSol: body.empresa.usuarioSolSunat,
+      ClaveSol: body.empresa.claveSolSunat,
+    };
 
-      const token = await getTokenApiSunat(credenciales, Boolean(body.empresa.tipoEnvio));
+    const token = await getTokenApiSunat(credenciales, Boolean(body.empresa.tipoEnvio));
 
-      if (body.guiaRemision.numeroTicketSunat) {
-        return getStatusDespatchArchive(token, body.guiaRemision.numeroTicketSunat, Boolean(body.empresa.tipoEnvio));
-      }
-
-      // 1. Generar XML
-      const xml = crearGuiaRemisionTrasportistaXml(body.guiaRemision, body.detalles, body.empresa);
-
-      // // 2. Firmar
-      // const xmlFirmado = signDocumentXml(xml, body.certificado);
-
-      // // 3. Comprimir en memoria (SIN tocar disco)
-      // const fileName = `${body.empresa.documento}-${body.guiaRemision.codigo}-${body.guiaRemision.serie}-${body.guiaRemision.numeracion}`;
-
-      // const zipBuffer = zipXmlInMemory(xmlFirmado, fileName + ".xml");
-
-      // // 4. Convertir a base64 para enviar a SUNAT por SOAP
-      // const zipBase64 = zipBuffer.toString('base64');
-
-      // // 5. SHA-256 hex (equivale a hash('sha256', $zipContent))
-      // const hashZip = crypto.createHash('sha256').update(zipBuffer).digest('hex');
-
-      // // 6. Armar el contenido para enviar
-      // const uri = `${body.empresa.documento}-${body.guiaRemision.codigo}-${body.guiaRemision.serie}-${body.guiaRemision.numeracion}`;
-
-      // const filePath = await saveFile('xml/firmados', uri + '.xml', xmlFirmado);
-
-      // const data = {
-      //   archivo: {
-      //     nomArchivo: `${fileName}.zip`,
-      //     arcGreZip: zipBase64,
-      //     hashZip: hashZip,
-      //   },
-      // };
-
-      // return await sendDocumentDespatchAdvice(token, uri, Boolean(body.empresa.tipoEnvio), data);
-    } catch (error) {
-      throw new HttpException(
-        (error as Error).message ?? "No se pudo obtener el xml de respuesta.",
-        HttpStatus.INTERNAL_SERVER_ERROR,
-      );
+    if (body.guiaRemision.numeroTicketSunat) {
+      return getStatusDespatchArchive(token, body.guiaRemision.numeroTicketSunat, Boolean(body.empresa.tipoEnvio));
     }
+
+    // 1. Generar XML
+    const xml = crearGuiaRemisionTrasportistaXml(body);
+
+    // 2. Firmar
+    const xmlFirmado = signDocumentXml(xml, body.certificado);
+
+    // 3. Comprimir en memoria (SIN tocar disco)
+    const fileName = `${body.transportista.documento}-${body.guiaRemision.codigo}-${body.guiaRemision.serie}-${body.guiaRemision.numeracion}`;
+
+    const zipBuffer = zipXmlInMemory(xmlFirmado, fileName + ".xml");
+
+    // 4. Convertir a base64 para enviar a SUNAT por SOAP
+    const zipBase64 = zipBuffer.toString('base64');
+
+    // 5. SHA-256 hex (equivale a hash('sha256', $zipContent))
+    const hashZip = crypto.createHash('sha256').update(zipBuffer).digest('hex');
+
+    // 6. Armar el contenido para enviar
+    const uri = `${body.transportista.documento}-${body.guiaRemision.codigo}-${body.guiaRemision.serie}-${body.guiaRemision.numeracion}`;
+
+    const data = {
+      archivo: {
+        nomArchivo: `${fileName}.zip`,
+        arcGreZip: zipBase64,
+        hashZip: hashZip,
+      },
+    };
+
+    return await sendDocumentDespatchAdvice(token, uri, Boolean(body.empresa.tipoEnvio), data);
   }
 
   async consultar(consulta: Consulta): Promise<any> {
-    try {
-      return await this.soapResultService.sendGetStatusValid(consulta);
-    } catch (error) {
-      throw new HttpException(
-        (error as Error).message ?? "No se pudo obtener el xml de respuesta.",
-        HttpStatus.INTERNAL_SERVER_ERROR,
-      );
-    }
+    return await this.soapResultService.sendGetStatusValid(consulta);
   }
 
   async obtenerCdr(consulta: Consulta): Promise<any> {
-    try {
-      return await this.soapResultService.sendGetCdrValid(consulta);
-    } catch (error) {
-      throw new HttpException(
-        (error as Error).message ?? "No se pudo obtener el xml de respuesta.",
-        HttpStatus.INTERNAL_SERVER_ERROR,
-      );
-    }
+    return await this.soapResultService.sendGetCdrValid(consulta);
   }
 
   async generarCertificado(
     archivo: Express.Multer.File,
     certificado: Certificado,
   ): Promise<GenerarCertificadoResponseDto> {
-    try {
-      // 1. Validar archivo recibido
-      if (!archivo || !archivo.buffer) {
-        throw new BadRequestException(
-          'Debe proporcionar un archivo PFX/P12.',
-        );
-      }
-
-      // 2. Obtener el contenido del archivo
-      const buffer = archivo.buffer;
-
-      // 3. Convertir a ASN.1
-      const p12Asn1 = forge.asn1.fromDer(
-        buffer.toString('binary'),
-      );
-
-      // 4. Abrir archivo PKCS#12 con su contraseña
-      const p12 = forge.pkcs12.pkcs12FromAsn1(
-        p12Asn1,
-        false,
-        certificado.clave || '',
-      );
-
-      // 5. Extraer llave privada
-      const keyBags = p12.getBags({
-        bagType: forge.pki.oids.pkcs8ShroudedKeyBag,
-      })[forge.pki.oids.pkcs8ShroudedKeyBag];
-
-      if (!keyBags || keyBags.length === 0 || !keyBags[0].key) {
-        throw new Error(
-          'No se encontró ninguna llave privada en el archivo.',
-        );
-      }
-
-      const privateKey = keyBags[0].key;
-
-      // 6. Extraer certificado
-      const certBags = p12.getBags({
-        bagType: forge.pki.oids.certBag,
-      })[forge.pki.oids.certBag];
-
-      if (!certBags || certBags.length === 0 || !certBags[0].cert) {
-        throw new Error(
-          'No se encontró ningún certificado en el archivo.',
-        );
-      }
-
-      const cert = certBags[0].cert;
-
-      // 7. Validar correspondencia entre llave privada y certificado
-      const publicKey = cert.publicKey;
-
-      if (
-        !('n' in publicKey) ||
-        !('e' in publicKey) ||
-        !('n' in privateKey) ||
-        !('e' in privateKey) ||
-        publicKey.n.compareTo(privateKey.n) !== 0 ||
-        publicKey.e.compareTo(privateKey.e) !== 0
-      ) {
-        throw new Error(
-          'La llave privada no corresponde al certificado.',
-        );
-      }
-
-      // 8. Obtener información del titular
-      const subject = cert.subject.attributes.reduce(
-        (result, attr) => {
-          const key = attr.shortName || attr.name;
-
-          if (key) {
-            result[key] = Array.isArray(attr.value)
-              ? attr.value.join(', ')
-              : String(attr.value);
-          }
-
-          return result;
-        },
-        {} as Record<string, string>,
-      );
-
-      // 9. Obtener información del emisor
-      const issuer = cert.issuer.attributes.reduce(
-        (result, attr) => {
-          const key = attr.shortName || attr.name;
-
-          if (key) {
-            result[key] = Array.isArray(attr.value)
-              ? attr.value.join(', ')
-              : String(attr.value);
-          }
-
-          return result;
-        },
-        {} as Record<string, string>,
-      );
-
-      // 10. Obtener fechas de vigencia
-      const startDateTime = cert.validity.notBefore;
-      const expirationDateTime = cert.validity.notAfter;
-
-      const now = new Date();
-
-      const isCurrentlyValid =
-        now >= startDateTime && now <= expirationDateTime;
-
-      // 11. Obtener huella digital SHA-256
-      const der = forge.asn1.toDer(
-        forge.pki.certificateToAsn1(cert),
-      ).getBytes();
-
-      const md = forge.md.sha256.create();
-      md.update(der);
-
-      const fingerprint = md.digest().toHex().toUpperCase();
-
-      // 12. Convertir certificado a PEM
-      const certificadoPem = forge.pki.certificateToPem(cert);
-
-      // 13. Convertir llave privada a PEM
-      const privatePem = forge.pki.privateKeyInfoToPem(
-        forge.pki.wrapRsaPrivateKey(
-          forge.pki.privateKeyToAsn1(privateKey),
-        ),
-      );
-
-      // 14. Convertir certificado a DER (CER)
-      const certificadoCer = forge.asn1.toDer(
-        forge.pki.certificateToAsn1(cert),
-      ).getBytes();
-
-      const certificadoCerBase64 = Buffer.from(
-        certificadoCer,
-        'binary',
-      ).toString('base64');
-
-      // 15. Retornar información
-      return {
-        info: {
-          serialNumber: cert.serialNumber,
-          subject,
-          issuer,
-          startDateTime,
-          expirationDateTime,
-          isCurrentlyValid,
-          fingerprint,
-          privateKeyMatches: true,
-        },
-        certificadoPem,
-        certificadoCerBase64,
-        privatePem,
-      };
-    } catch (error) {
-      if (error instanceof BadRequestException) {
-        throw error;
-      }
-
+    // 1. Validar archivo recibido
+    if (!archivo || !archivo.buffer) {
       throw new BadRequestException(
-        error instanceof Error
-          ? error.message
-          : 'No se pudo procesar el certificado digital.',
+        'Debe proporcionar un archivo PFX/P12.',
       );
     }
+
+    // 2. Obtener el contenido del archivo
+    const buffer = archivo.buffer;
+
+    // 3. Convertir a ASN.1
+    const p12Asn1 = forge.asn1.fromDer(
+      buffer.toString('binary'),
+    );
+
+    // 4. Abrir archivo PKCS#12 con su contraseña
+    const p12 = forge.pkcs12.pkcs12FromAsn1(
+      p12Asn1,
+      false,
+      certificado.clave || '',
+    );
+
+    // 5. Extraer llave privada
+    const keyBags = p12.getBags({
+      bagType: forge.pki.oids.pkcs8ShroudedKeyBag,
+    })[forge.pki.oids.pkcs8ShroudedKeyBag];
+
+    if (!keyBags || keyBags.length === 0 || !keyBags[0].key) {
+      throw new BadRequestException(
+        'No se encontró ninguna llave privada en el archivo.',
+      );
+    }
+
+    const privateKey = keyBags[0].key;
+
+    // 6. Extraer certificado
+    const certBags = p12.getBags({
+      bagType: forge.pki.oids.certBag,
+    })[forge.pki.oids.certBag];
+
+    if (!certBags || certBags.length === 0 || !certBags[0].cert) {
+      throw new BadRequestException(
+        'No se encontró ningún certificado en el archivo.',
+      );
+    }
+
+    const cert = certBags[0].cert;
+
+    // 7. Validar correspondencia entre llave privada y certificado
+    const publicKey = cert.publicKey;
+
+    if (
+      !('n' in publicKey) ||
+      !('e' in publicKey) ||
+      !('n' in privateKey) ||
+      !('e' in privateKey) ||
+      publicKey.n.compareTo(privateKey.n) !== 0 ||
+      publicKey.e.compareTo(privateKey.e) !== 0
+    ) {
+      throw new BadRequestException(
+        'La llave privada no corresponde al certificado.',
+      );
+    }
+
+    // 8. Obtener información del titular
+    const subject = cert.subject.attributes.reduce(
+      (result, attr) => {
+        const key = attr.shortName || attr.name;
+
+        if (key) {
+          result[key] = Array.isArray(attr.value)
+            ? attr.value.join(', ')
+            : String(attr.value);
+        }
+
+        return result;
+      },
+      {} as Record<string, string>,
+    );
+
+    // 9. Obtener información del emisor
+    const issuer = cert.issuer.attributes.reduce(
+      (result, attr) => {
+        const key = attr.shortName || attr.name;
+
+        if (key) {
+          result[key] = Array.isArray(attr.value)
+            ? attr.value.join(', ')
+            : String(attr.value);
+        }
+
+        return result;
+      },
+      {} as Record<string, string>,
+    );
+
+    // 10. Obtener fechas de vigencia
+    const startDateTime = cert.validity.notBefore;
+    const expirationDateTime = cert.validity.notAfter;
+
+    const now = new Date();
+
+    const isCurrentlyValid =
+      now >= startDateTime && now <= expirationDateTime;
+
+    // 11. Obtener huella digital SHA-256
+    const der = forge.asn1.toDer(
+      forge.pki.certificateToAsn1(cert),
+    ).getBytes();
+
+    const md = forge.md.sha256.create();
+    md.update(der);
+
+    const fingerprint = md.digest().toHex().toUpperCase();
+
+    // 12. Convertir certificado a PEM
+    const certificadoPem = forge.pki.certificateToPem(cert);
+
+    // 13. Convertir llave privada a PEM
+    const privatePem = forge.pki.privateKeyInfoToPem(
+      forge.pki.wrapRsaPrivateKey(
+        forge.pki.privateKeyToAsn1(privateKey),
+      ),
+    );
+
+    // 14. Convertir certificado a DER (CER)
+    const certificadoCer = forge.asn1.toDer(
+      forge.pki.certificateToAsn1(cert),
+    ).getBytes();
+
+    const certificadoCerBase64 = Buffer.from(
+      certificadoCer,
+      'binary',
+    ).toString('base64');
+
+    // 15. Retornar información
+    return {
+      info: {
+        serialNumber: cert.serialNumber,
+        subject,
+        issuer,
+        startDateTime,
+        expirationDateTime,
+        isCurrentlyValid,
+        fingerprint,
+        privateKeyMatches: true,
+      },
+      certificadoPem,
+      certificadoCerBase64,
+      privatePem,
+    };
   }
 
   async descargarCertificado(

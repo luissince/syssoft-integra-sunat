@@ -7,6 +7,7 @@ import {
   ApiOperation,
   ApiBody,
   ApiOkResponse,
+  ApiBadRequestResponse,
   ApiInternalServerErrorResponse,
   ApiExcludeController,
   ApiConsumes,
@@ -18,6 +19,9 @@ import GuiaRemisionRemitente from './dto/guia-remision-remitente.dto';
 import Factura from './dto/factura.dto';
 import GuiaRemisionTransportista from './dto/guia-remision-transportista.dto';
 import RespuestaGuiaRemision from './models/response/actualizacion-guia-remision.dto';
+import ConsultaResponseDto from './models/response/consulta-response.dto';
+import ErrorResponseDto from './models/response/error-response.dto';
+import GenerarCertificadoResponseDto from './models/response/generar-certificado-response.dto';
 import Certificado from './dto/certificado.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 
@@ -40,18 +44,36 @@ export class AppController {
   @Post('facturar')
   @ApiOperation({ summary: 'Enviar factura o boleta electrónica' })
   @ApiBody({ type: Factura })
+  @ApiOkResponse({ description: 'Factura o boleta electrónica procesada correctamente.' })
+  @ApiBadRequestResponse({ description: 'Solicitud inválida.', type: ErrorResponseDto })
+  @ApiInternalServerErrorResponse({
+    description: 'Error durante el procesamiento o comunicación con SUNAT.',
+    type: ErrorResponseDto,
+  })
   facturar(@Body() body: Factura) {
     return this.appService.facturar(body);
   }
 
   @Post('anular/boleta')
   @ApiOperation({ summary: 'Anular boleta electrónica' })
+  @ApiOkResponse({ description: 'Anulación de boleta procesada correctamente.' })
+  @ApiBadRequestResponse({ description: 'Solicitud inválida.', type: ErrorResponseDto })
+  @ApiInternalServerErrorResponse({
+    description: 'Error durante el procesamiento o comunicación con SUNAT.',
+    type: ErrorResponseDto,
+  })
   anularBoleta(@Body() body: Factura) {
     return this.appService.anularBoleta(body);
   }
 
   @Post('anular/factura')
   @ApiOperation({ summary: 'Anular factura electrónica' })
+  @ApiOkResponse({ description: 'Anulación de factura procesada correctamente.' })
+  @ApiBadRequestResponse({ description: 'Solicitud inválida.', type: ErrorResponseDto })
+  @ApiInternalServerErrorResponse({
+    description: 'Error durante el procesamiento o comunicación con SUNAT.',
+    type: ErrorResponseDto,
+  })
   anularFactura(@Body() body: Factura) {
     return this.appService.anularFactura(body);
   }
@@ -66,27 +88,62 @@ export class AppController {
     description: 'Resultado del envío o consulta de estado de la guía.',
     type: RespuestaGuiaRemision,
   })
+  @ApiBadRequestResponse({ description: 'Solicitud inválida.', type: ErrorResponseDto })
   @ApiInternalServerErrorResponse({
     description: 'Error durante el procesamiento o comunicación con SUNAT.',
+    type: ErrorResponseDto,
   })
   guiaRemision(@Body() body: GuiaRemisionRemitente): Promise<RespuestaGuiaRemision> {
     return this.appService.guiaRemision(body);
   }
 
   @Post('guia/remision-traportista')
-  @ApiOperation({ summary: 'Enviar guía de remisión transportista' })
+  @ApiOperation({
+    summary: 'Enviar guía de remisión transportista',
+    description: 'Genera, firma y envía la guía de remisión transportista a SUNAT.',
+  })
+  @ApiBody({ type: GuiaRemisionTransportista })
+  @ApiOkResponse({
+    description: 'Resultado del envío o consulta de estado de la guía.',
+    type: RespuestaGuiaRemision,
+  })
+  @ApiBadRequestResponse({ description: 'Solicitud inválida.', type: ErrorResponseDto })
+  @ApiInternalServerErrorResponse({
+    description: 'Error durante el procesamiento o comunicación con SUNAT.',
+    type: ErrorResponseDto,
+  })
   guiaRemisionTrasportista(@Body() body: GuiaRemisionTransportista) {
     return this.appService.guiaRemisionTrasportista(body);
   }
 
   @Post('consultar')
   @ApiOperation({ summary: 'Consultar estado del comprobante' })
+  @ApiBody({ type: Consulta })
+  @ApiOkResponse({
+    description: 'Estado del comprobante consultado correctamente.',
+    type: ConsultaResponseDto,
+  })
+  @ApiBadRequestResponse({ description: 'Solicitud inválida.', type: ErrorResponseDto })
+  @ApiInternalServerErrorResponse({
+    description: 'Error durante el procesamiento o comunicación con SUNAT.',
+    type: ErrorResponseDto,
+  })
   consultar(@Body() body: Consulta) {
     return this.appService.consultar(body);
   }
 
   @Post('cdr')
   @ApiOperation({ summary: 'Consultar o recuperar CDR' })
+  @ApiBody({ type: Consulta })
+  @ApiOkResponse({
+    description: 'CDR consultado o recuperado correctamente.',
+    type: ConsultaResponseDto,
+  })
+  @ApiBadRequestResponse({ description: 'Solicitud inválida.', type: ErrorResponseDto })
+  @ApiInternalServerErrorResponse({
+    description: 'Error durante el procesamiento o comunicación con SUNAT.',
+    type: ErrorResponseDto,
+  })
   obtenerCdr(@Body() body: Consulta) {
     return this.appService.obtenerCdr(body);
   }
@@ -112,6 +169,15 @@ export class AppController {
       },
       required: ['archivo'],
     },
+  })
+  @ApiOkResponse({
+    description: 'Certificado procesado correctamente.',
+    type: GenerarCertificadoResponseDto,
+  })
+  @ApiBadRequestResponse({ description: 'Solicitud inválida.', type: ErrorResponseDto })
+  @ApiInternalServerErrorResponse({
+    description: 'Error durante el procesamiento del certificado digital.',
+    type: ErrorResponseDto,
   })
   @UseInterceptors(
     FileInterceptor('archivo', {
@@ -191,6 +257,11 @@ export class AppController {
       type: 'string',
       format: 'binary',
     },
+  })
+  @ApiBadRequestResponse({ description: 'Solicitud inválida.', type: ErrorResponseDto })
+  @ApiInternalServerErrorResponse({
+    description: 'Error durante el procesamiento del certificado digital.',
+    type: ErrorResponseDto,
   })
   @UseInterceptors(
     FileInterceptor('archivo', {

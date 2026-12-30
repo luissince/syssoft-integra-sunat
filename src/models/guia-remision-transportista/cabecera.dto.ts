@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export default class CabeceraTransportista {
     @ApiProperty({ description: 'Identificador interno de la guía de remisión.' })
@@ -42,6 +42,9 @@ export default class CabeceraTransportista {
 
     @ApiProperty({ example: 'ABC444', description: 'Número de placa del vehículo.' })
     numeroPlaca: string;
+
+    @ApiPropertyOptional({ example: 'Obs: observaciones', description: 'Observaciones adicionales de la guía.' })
+    observaciones?: string;
 
     @ApiProperty({ example: '123456789', description: 'Número de ticket generado por SUNAT, cuando corresponda.' })
     numeroTicketSunat: string;
