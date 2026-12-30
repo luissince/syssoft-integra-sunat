@@ -18,7 +18,7 @@ import Consulta from './dto/consulta.dto';
 import GuiaRemisionRemitente from './dto/guia-remision-remitente.dto';
 import Factura from './dto/factura.dto';
 import GuiaRemisionTransportista from './dto/guia-remision-transportista.dto';
-import RespuestaGuiaRemision from './models/response/actualizacion-guia-remision.dto';
+import RespuestaGuiaRemision from './models/response/respuesta-guia-remision.dto';
 import ConsultaResponseDto from './models/response/consulta-response.dto';
 import ErrorResponseDto from './models/response/error-response.dto';
 import GenerarCertificadoResponseDto from './models/response/generar-certificado-response.dto';

@@ -13,7 +13,7 @@ import * as crypto from 'crypto';
 import { getTokenApiSunat } from './common/sunat/auth';
 import { getStatusDespatchArchive, sendDocumentDespatchAdvice } from './common/sunat/despatch-advice';
 import GuiaRemisionTransportista from './dto/guia-remision-transportista.dto';
-import RespuestaGuiaRemision from './models/response/actualizacion-guia-remision.dto';
+import RespuestaGuiaRemision from './models/response/respuesta-guia-remision.dto';
 import Certificado from './dto/certificado.dto';
 import * as forge from 'node-forge';
 import { ZipArchive } from "archiver";
@@ -83,7 +83,7 @@ export class AppService {
       },
     };
 
-    return await sendDocumentDespatchAdvice(token, uri, Boolean(body.empresa.tipoEnvio), data);
+    return await sendDocumentDespatchAdvice(token, uri, Boolean(body.empresa.tipoEnvio), data, xmlFirmado);
   }
 
   async guiaRemisionTrasportista(body: GuiaRemisionTransportista): Promise<any> {
@@ -129,7 +129,7 @@ export class AppService {
       },
     };
 
-    return await sendDocumentDespatchAdvice(token, uri, Boolean(body.empresa.tipoEnvio), data);
+    return await sendDocumentDespatchAdvice(token, uri, Boolean(body.empresa.tipoEnvio), data, xmlFirmado);
   }
 
   async consultar(consulta: Consulta): Promise<any> {

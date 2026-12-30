@@ -29,6 +29,7 @@ export async function sendDocumentDespatchAdvice(
     uri: string,
     tipoEnvio: boolean,
     data: EnvioGuiaData,
+    xmlFirmado?: string,
 ): Promise<any> {
 
     const url = tipoEnvio === false
@@ -51,6 +52,8 @@ export async function sendDocumentDespatchAdvice(
         accept: true,
         code: "",
         description: "La Guía de remisión se envió correctamente, estado en proceso. Verifique nuevamente en unos minutos.",
+        signedXml: xmlFirmado ?? "",
+        numTicket: response.data.numTicket,
         update: {
             xmlSunat: "",
             xmlDescripcion: "La Guía de remisión se envió correctamente, estado en proceso. Verifique nuevamente en unos minutos.",
